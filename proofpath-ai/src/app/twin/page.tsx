@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/ui/AppShell';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SKILL_MAP } from '@/data/skills';
 import { usePassport } from '@/lib/hooks/usePassport';
@@ -54,9 +55,7 @@ export default function TwinPage() {
   if (loading || !data) {
     return (
       <AppShell>
-        <div className="py-20 text-center text-sm font-mono text-slate-400">
-          Loading Career Twin simulator...
-        </div>
+        <LoadingState label="Loading Career Twin simulator..." />
       </AppShell>
     );
   }

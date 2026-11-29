@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/ui/AppShell';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { TierBadge } from '@/components/ui/TierBadge';
 import { ROLE_CATALOG } from '@/data/roles';
@@ -72,9 +73,7 @@ export default function GraphPage() {
   if (loading || !data || !graph) {
     return (
       <AppShell>
-        <div className="py-20 text-center text-sm font-mono text-slate-400">
-          Validating static prerequisite DAG...
-        </div>
+        <LoadingState label="Validating static prerequisite DAG..." />
       </AppShell>
     );
   }

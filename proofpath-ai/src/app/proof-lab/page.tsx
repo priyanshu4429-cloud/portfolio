@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { AppShell } from '@/components/ui/AppShell';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { TierBadge } from '@/components/ui/TierBadge';
 import { DIAGNOSTIC_CATALOG } from '@/data/diagnostics';
@@ -35,9 +36,7 @@ export default function ProofLabPage() {
   if (loading || !data) {
     return (
       <AppShell>
-        <div className="py-20 text-center text-sm font-mono text-slate-400">
-          Loading Proof Lab...
-        </div>
+        <LoadingState label="Loading Proof Lab..." />
       </AppShell>
     );
   }

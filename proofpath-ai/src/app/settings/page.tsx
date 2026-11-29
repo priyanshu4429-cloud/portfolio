@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { AppShell } from '@/components/ui/AppShell';
 import { LimitationsBanner } from '@/components/ui/LimitationsBanner';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Toast } from '@/components/ui/Toast';
 import { ROLE_CATALOG } from '@/data/roles';
@@ -20,9 +21,7 @@ export default function SettingsPage() {
   if (loading || !data) {
     return (
       <AppShell>
-        <div className="py-20 text-center text-sm font-mono text-slate-400">
-          Loading settings...
-        </div>
+        <LoadingState label="Loading settings..." />
       </AppShell>
     );
   }

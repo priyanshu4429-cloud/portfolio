@@ -10,6 +10,7 @@ import {
   GitBranch,
   LayoutDashboard,
   Map as MapIcon,
+  Plus,
   RotateCcw,
   Settings,
   ShieldCheck,
@@ -18,15 +19,24 @@ import {
   X,
 } from 'lucide-react';
 
-const NAV_ITEMS = [
+const CORE_NAV = [
   { href: '/dashboard', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard },
   { href: '/passport', label: 'Skill Passport', shortLabel: 'Passport', icon: ShieldCheck },
   { href: '/graph', label: 'Skill Graph', shortLabel: 'Graph', icon: GitBranch },
   { href: '/roadmap', label: 'Roadmap', shortLabel: 'Roadmap', icon: MapIcon },
+];
+
+const INTEL_NAV = [
   { href: '/twin', label: 'Career Twin', shortLabel: 'Twin', icon: SlidersHorizontal },
   { href: '/proof-lab', label: 'Proof Lab', shortLabel: 'Proof', icon: FlaskConical },
+];
+
+const WORKSPACE_NAV = [
+  { href: '/onboarding', label: 'Onboarding', shortLabel: 'Setup', icon: Compass },
   { href: '/settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
 ];
+
+const MOBILE_BAR_ITEMS = [...CORE_NAV, INTEL_NAV[0]];
 
 export function AppShell({
   children,
@@ -61,6 +71,35 @@ export function AppShell({
     }
   }
 
+  function renderNavGroup(title: string, items: typeof CORE_NAV) {
+    return (
+      <div className="space-y-1">
+        <div className="px-3 pt-2 pb-1 font-mono text-[10px] uppercase tracking-widest text-slate-500">
+          {title}
+        </div>
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 ${
+                active
+                  ? 'bg-lime-400/10 text-lime-300 border border-lime-400/30 shadow-sm'
+                  : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 border border-transparent'
+              }`}
+            >
+              <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-lime-400' : ''}`} />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-[#080c14] text-[#f1f5f9]">
       {/* Mobile Header */}
@@ -75,13 +114,13 @@ export function AppShell({
           </span>
         </Link>
         <div className="flex items-center gap-2">
-          <span className="rounded border border-slate-700 bg-[#0e1523] px-2 py-0.5 font-mono text-[10px] text-slate-300">
+          <span className="rounded-md border border-slate-700 bg-[#0e1523] px-2 py-0.5 font-mono text-[10px] text-slate-300">
             {persistenceMode === 'supabase' ? 'Supabase' : 'Local Mode'}
           </span>
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="rounded-md border border-slate-700 p-1.5 text-slate-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400"
+            className="rounded-lg border border-slate-700 p-1.5 text-slate-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
           >
@@ -108,52 +147,32 @@ export function AppShell({
           </Link>
         </div>
 
+        <div className="px-3 pt-4 pb-1">
+          <Link
+            href="/proof-lab"
+            onClick={() => setMobileOpen(false)}
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-lime-400 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-lime-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Verify Skill Proof</span>
+          </Link>
+        </div>
+
         <nav
           aria-label="Primary navigation"
-          className="flex-1 space-y-1 px-3 py-4 overflow-y-auto"
+          className="flex-1 space-y-3 px-3 py-2 overflow-y-auto"
         >
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 ${
-                  active
-                    ? 'bg-lime-400/10 text-lime-300 border border-lime-400/30'
-                    : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 border border-transparent'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-
-          <div className="pt-2 mt-2 border-t border-slate-800/60">
-            <Link
-              href="/onboarding"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 ${
-                pathname === '/onboarding'
-                  ? 'bg-sky-500/10 text-sky-300 border border-sky-400/30'
-                  : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 border border-transparent'
-              }`}
-            >
-              <Compass className="h-4 w-4 shrink-0" />
-              <span>Onboarding Wizard</span>
-            </Link>
-          </div>
+          {renderNavGroup('Core', CORE_NAV)}
+          {renderNavGroup('Intelligence', INTEL_NAV)}
+          {renderNavGroup('Workspace', WORKSPACE_NAV)}
         </nav>
 
-        <div className="border-t border-slate-800/80 p-4 space-y-3 text-xs">
+        <div className="border-t border-slate-800/80 p-4 space-y-2.5 text-xs">
           {profileName && (
-            <div className="rounded-lg border border-slate-800 bg-[#0e1523] p-3 space-y-1">
-              <div className="flex items-center justify-between">
+            <div className="rounded-xl border border-slate-800 bg-[#0e1523] p-3 space-y-1">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-400 uppercase tracking-wider text-[10px] font-mono">
-                  Active Profile
+                  Profile
                 </span>
                 <span
                   className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
@@ -165,9 +184,7 @@ export function AppShell({
                   {persistenceMode === 'supabase' ? 'Supabase' : 'Local Mode'}
                 </span>
               </div>
-              <div className="font-semibold text-slate-100 truncate">
-                {profileName}
-              </div>
+              <div className="font-semibold text-slate-100 truncate">{profileName}</div>
               {targetRoleTitle && (
                 <div className="text-lime-400 font-mono text-[11px] truncate">
                   {targetRoleTitle}
@@ -190,7 +207,7 @@ export function AppShell({
             type="button"
             onClick={handleResetDemo}
             disabled={resetting}
-            className="w-full flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-medium text-slate-300 hover:border-lime-400/50 hover:text-lime-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-medium text-slate-300 hover:border-lime-400/50 hover:text-lime-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 disabled:opacity-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>{resetting ? 'Resetting...' : 'Reset Demo Persona'}</span>
@@ -210,7 +227,7 @@ export function AppShell({
         aria-label="Mobile quick navigation"
         className="lg:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 border-t border-slate-800 bg-[#0b101b]/95 backdrop-blur"
       >
-        {NAV_ITEMS.slice(0, 5).map((item) => {
+        {MOBILE_BAR_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
           return (

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { AppShell } from '@/components/ui/AppShell';
 import { LimitationsBanner } from '@/components/ui/LimitationsBanner';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { TierBadge } from '@/components/ui/TierBadge';
 import { Toast } from '@/components/ui/Toast';
@@ -72,9 +73,13 @@ export default function PassportPage() {
   if (loading || !data) {
     return (
       <AppShell>
-        <div className="py-20 text-center text-sm font-mono text-slate-400">
-          {error || 'Loading Skill Passport...'}
-        </div>
+        {error ? (
+          <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-6 text-sm text-red-200">
+            {error}
+          </div>
+        ) : (
+          <LoadingState label="Loading Skill Passport..." />
+        )}
       </AppShell>
     );
   }

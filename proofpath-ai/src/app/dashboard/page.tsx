@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { AppShell } from '@/components/ui/AppShell';
+import { CoverageGauge } from '@/components/ui/CoverageGauge';
 import { LimitationsBanner } from '@/components/ui/LimitationsBanner';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { TierBadge } from '@/components/ui/TierBadge';
 import { SKILL_MAP } from '@/data/skills';
@@ -10,6 +12,7 @@ import { usePassport } from '@/lib/hooks/usePassport';
 import {
   AlertTriangle,
   ArrowRight,
+  ArrowUpRight,
   ExternalLink,
   GitBranch,
   Map as MapIcon,
@@ -23,9 +26,13 @@ export default function DashboardPage() {
   if (loading || !data) {
     return (
       <AppShell>
-        <div className="py-20 text-center text-sm font-mono text-slate-400">
-          {error ? error : 'Loading authoritative skill state...'}
-        </div>
+        {error ? (
+          <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-6 text-sm text-red-200">
+            {error}
+          </div>
+        ) : (
+          <LoadingState label="Loading your evidence intelligence dashboard..." />
+        )}
       </AppShell>
     );
   }
@@ -60,99 +67,118 @@ export default function DashboardPage() {
           actions={
             <Link
               href="/proof-lab"
-              className="rounded-lg bg-lime-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-lime-300"
+              className="rounded-xl bg-lime-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-lime-300 transition-colors"
             >
               Verify a Gap in Proof Lab
             </Link>
           }
         />
 
-        {/* Role Coverage + Evidence Summary */}
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0e1523] p-5 space-y-4">
+        {/* Hero Row: Coverage Gauge + Passport Summary Cards */}
+        <div className="grid gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#0e1523] p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-                Technical Evidence Alignment · {selectedRoleMatch.title}
+                Role Coverage · {selectedRoleMatch.title}
               </span>
-              <span className="font-mono text-xs text-slate-400">
-                {selectedRoleMatch.satisfiedCount}/{selectedRoleMatch.totalRequirements} requirements met
+              <span className="font-mono text-xs text-slate-300">
+                {selectedRoleMatch.satisfiedCount}/{selectedRoleMatch.totalRequirements} met
               </span>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-slate-800 bg-[#080c14] p-3.5">
-                <div className="text-[11px] font-mono text-slate-400">CURRENT COVERAGE</div>
-                <div className="text-3xl font-bold font-mono tabular-nums text-lime-400 mt-1">
-                  {selectedRoleMatch.currentReadiness}%
-                </div>
-              </div>
-              <div className="rounded-lg border border-slate-800 bg-[#080c14] p-3.5">
-                <div className="text-[11px] font-mono text-slate-400">VERIFIED-ONLY</div>
-                <div className="text-3xl font-bold font-mono tabular-nums text-sky-400 mt-1">
-                  {selectedRoleMatch.verifiedOnlyReadiness}%
-                </div>
-              </div>
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3.5">
-                <div className="text-[11px] font-mono text-amber-300">UNVERIFIED CLAIM GAP</div>
-                <div className="text-3xl font-bold font-mono tabular-nums text-amber-400 mt-1">
-                  +{selectedRoleMatch.claimInflationGap}%
-                </div>
-                <div className="text-[10px] text-slate-400 mt-0.5">Self-reported delta</div>
-              </div>
-            </div>
+            <CoverageGauge
+              verifiedPct={selectedRoleMatch.verifiedOnlyReadiness}
+              claimGapPct={selectedRoleMatch.claimInflationGap}
+              totalPct={selectedRoleMatch.currentReadiness}
+              label="Evidence Alignment"
+            />
 
-            <div className="space-y-1.5">
-              <div className="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden flex">
-                <div
-                  className="bg-lime-400 h-full transition-all duration-300"
-                  style={{ width: `${selectedRoleMatch.verifiedOnlyReadiness}%` }}
-                />
-                <div
-                  className="bg-amber-400 h-full transition-all duration-300"
-                  style={{ width: `${selectedRoleMatch.claimInflationGap}%` }}
-                />
-              </div>
-              <div className="flex flex-wrap justify-between text-[11px] text-slate-400">
-                <span>Green: verified (T2/T3) · Amber: claimed-only (T1)</span>
-                <span>Effort range: {selectedRoleMatch.effortRange.min}–{selectedRoleMatch.effortRange.max}h</span>
-              </div>
+            <div className="flex items-center justify-between border-t border-slate-800 pt-3 text-xs text-slate-400">
+              <span>Effort range: {selectedRoleMatch.effortRange.min}–{selectedRoleMatch.effortRange.max}h</span>
+              <Link href="/twin" className="font-mono text-sky-400 hover:underline">
+                Simulate Twin →
+              </Link>
             </div>
           </div>
 
-          {/* Evidence Tier Breakdown */}
-          <div className="lg:col-span-5 rounded-xl border border-slate-800 bg-[#0e1523] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-                Passport Evidence Breakdown
-              </span>
-              <Link href="/passport" className="text-xs font-mono text-lime-400 hover:underline">
-                Open Passport →
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-lg border border-lime-400/30 bg-lime-400/5 p-3">
-                <div className="text-[11px] font-mono text-lime-300">T3 Artifact-Backed</div>
-                <div className="text-2xl font-bold font-mono text-white mt-0.5">{artifactCount}</div>
+          <div className="lg:col-span-7 grid gap-3 sm:grid-cols-2">
+            <Link
+              href="/passport"
+              className="group rounded-2xl border border-lime-400/30 bg-lime-400/5 p-4 flex flex-col justify-between hover:border-lime-400/60 transition-colors"
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="font-mono text-[11px] uppercase text-lime-300">Artifact-Backed (T3)</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Non-fork GitHub repos</div>
+                </div>
+                <span className="rounded-full bg-[#080c14] border border-slate-700 p-1.5 text-slate-300 group-hover:text-lime-400">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
               </div>
-              <div className="rounded-lg border border-sky-500/30 bg-sky-500/5 p-3">
-                <div className="text-[11px] font-mono text-sky-300">T2 Diagnostic</div>
-                <div className="text-2xl font-bold font-mono text-white mt-0.5">{diagnosticCount}</div>
+              <div className="text-3xl font-bold font-mono tabular-nums text-white mt-3">
+                {artifactCount}
               </div>
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
-                <div className="text-[11px] font-mono text-amber-300">T1 Claimed-Only</div>
-                <div className="text-2xl font-bold font-mono text-white mt-0.5">{claimedCount}</div>
+            </Link>
+
+            <Link
+              href="/proof-lab"
+              className="group rounded-2xl border border-sky-500/30 bg-sky-500/5 p-4 flex flex-col justify-between hover:border-sky-400/60 transition-colors"
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="font-mono text-[11px] uppercase text-sky-300">Diagnostic-Checked (T2)</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Rubric scenario checks</div>
+                </div>
+                <span className="rounded-full bg-[#080c14] border border-slate-700 p-1.5 text-slate-300 group-hover:text-sky-400">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
               </div>
-              <div className="rounded-lg border border-slate-800 bg-[#080c14] p-3">
-                <div className="text-[11px] font-mono text-slate-400">T0 Missing Signal</div>
-                <div className="text-2xl font-bold font-mono text-slate-300 mt-0.5">{missingCount}</div>
+              <div className="text-3xl font-bold font-mono tabular-nums text-white mt-3">
+                {diagnosticCount}
               </div>
-            </div>
+            </Link>
+
+            <Link
+              href="/passport"
+              className="group rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 flex flex-col justify-between hover:border-amber-400/60 transition-colors"
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="font-mono text-[11px] uppercase text-amber-300">Claimed-Only (T1)</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Capped at 25% until proof</div>
+                </div>
+                <span className="rounded-full bg-[#080c14] border border-slate-700 p-1.5 text-slate-300 group-hover:text-amber-300">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="text-3xl font-bold font-mono tabular-nums text-white mt-3">
+                {claimedCount}
+              </div>
+            </Link>
+
+            <Link
+              href="/graph"
+              className="group rounded-2xl border border-slate-800 bg-[#0e1523] p-4 flex flex-col justify-between hover:border-slate-600 transition-colors"
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="font-mono text-[11px] uppercase text-slate-400">Missing Signal (T0)</div>
+                  <div className="text-xs text-slate-500 mt-0.5">Private/offline work invisible</div>
+                </div>
+                <span className="rounded-full bg-[#080c14] border border-slate-700 p-1.5 text-slate-400 group-hover:text-white">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="text-3xl font-bold font-mono tabular-nums text-slate-300 mt-3">
+                {missingCount}
+              </div>
+            </Link>
           </div>
         </div>
 
         {/* Unverified Claims Notice */}
         {unverifiedSkills.length > 0 && (
-          <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
               <div className="text-xs sm:text-sm text-slate-200">
@@ -163,7 +189,7 @@ export default function DashboardPage() {
             </div>
             <Link
               href="/proof-lab"
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-400/20"
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-400/20"
             >
               <span>Prove in Lab</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -171,9 +197,9 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Your Next 3 Moves + Roadmap Progress + Career Twin Preview */}
+        {/* Your Next 3 Moves + Roadmap + Twin */}
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-6 rounded-xl border border-slate-800 bg-[#0e1523] p-5 space-y-4">
+          <div className="lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0e1523] p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <GitBranch className="h-4 w-4 text-lime-400" />
@@ -189,7 +215,7 @@ export default function DashboardPage() {
               {graph.outerFringeTop.slice(0, 3).map((node, idx) => (
                 <div
                   key={node.skillId}
-                  className="rounded-lg border border-slate-800 bg-[#080c14] p-3.5 space-y-2 hover:border-lime-400/40 transition-colors"
+                  className="rounded-xl border border-slate-800 bg-[#080c14] p-3.5 space-y-2 hover:border-lime-400/40 transition-colors"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -207,19 +233,19 @@ export default function DashboardPage() {
                   <div className="flex flex-wrap gap-2 pt-0.5">
                     <Link
                       href="/proof-lab"
-                      className="rounded bg-lime-400/15 border border-lime-400/40 px-2.5 py-1 text-[11px] font-mono text-lime-300 hover:bg-lime-400/25"
+                      className="rounded-lg bg-lime-400/15 border border-lime-400/40 px-2.5 py-1 text-[11px] font-mono text-lime-300 hover:bg-lime-400/25"
                     >
                       Prove Skill
                     </Link>
                     <Link
                       href="/graph"
-                      className="rounded border border-slate-700 px-2.5 py-1 text-[11px] font-mono text-sky-400 hover:border-sky-400"
+                      className="rounded-lg border border-slate-700 px-2.5 py-1 text-[11px] font-mono text-sky-400 hover:border-sky-400"
                     >
                       Inspect Graph
                     </Link>
                     <Link
                       href="/roadmap"
-                      className="rounded border border-slate-800 px-2.5 py-1 text-[11px] font-mono text-slate-300 hover:text-white"
+                      className="rounded-lg border border-slate-800 px-2.5 py-1 text-[11px] font-mono text-slate-300 hover:text-white"
                     >
                       Roadmap
                     </Link>
@@ -230,8 +256,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="lg:col-span-6 space-y-6">
-            {/* Roadmap Progress */}
-            <div className="rounded-xl border border-slate-800 bg-[#0e1523] p-5 space-y-3">
+            <div className="rounded-2xl border border-slate-800 bg-[#0e1523] p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <MapIcon className="h-4 w-4 text-lime-400" />
@@ -244,26 +269,26 @@ export default function DashboardPage() {
               {roadmap && roadmap.weeks[0] ? (
                 <div className="space-y-3">
                   <div className="grid grid-cols-3 gap-2 text-xs">
-                    <div className="rounded-lg border border-slate-800 bg-[#080c14] p-2.5">
+                    <div className="rounded-xl border border-slate-800 bg-[#080c14] p-2.5">
                       <div className="text-slate-400">Week 1 Budget</div>
                       <div className="font-mono font-bold text-lime-400 mt-0.5">
                         {roadmap.weeks[0].allocatedHours}h / {roadmap.weeks[0].availableBudgetHours}h
                       </div>
                     </div>
-                    <div className="rounded-lg border border-slate-800 bg-[#080c14] p-2.5">
+                    <div className="rounded-xl border border-slate-800 bg-[#080c14] p-2.5">
                       <div className="text-slate-400">Sprint Span</div>
                       <div className="font-mono font-bold text-white mt-0.5">
                         {roadmap.totalWeeks} weeks
                       </div>
                     </div>
-                    <div className="rounded-lg border border-slate-800 bg-[#080c14] p-2.5">
-                      <div className="text-slate-400">Completed Tasks</div>
+                    <div className="rounded-xl border border-slate-800 bg-[#080c14] p-2.5">
+                      <div className="text-slate-400">Completed</div>
                       <div className="font-mono font-bold text-sky-400 mt-0.5">
                         {completedTasksCount} / {allTasks.length}
                       </div>
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-800 bg-[#080c14] p-3 text-xs">
+                  <div className="rounded-xl border border-slate-800 bg-[#080c14] p-3 text-xs">
                     <div className="font-medium text-white">
                       Next Task: {roadmap.weeks[0].tasks[0]?.title}
                     </div>
@@ -277,8 +302,7 @@ export default function DashboardPage() {
               )}
             </div>
 
-            {/* Career Twin Preview */}
-            <div className="rounded-xl border border-slate-800 bg-[#0e1523] p-5 space-y-3">
+            <div className="rounded-2xl border border-slate-800 bg-[#0e1523] p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 text-sky-400" />
@@ -289,7 +313,7 @@ export default function DashboardPage() {
                 </Link>
               </div>
               <div className="grid gap-2.5 sm:grid-cols-2 text-xs">
-                <div className="rounded-lg border border-lime-400/30 bg-lime-400/5 p-3">
+                <div className="rounded-xl border border-lime-400/30 bg-lime-400/5 p-3">
                   <div className="text-slate-400">Current Target</div>
                   <div className="font-semibold text-white mt-0.5">{selectedRoleMatch.title}</div>
                   <div className="font-mono text-lime-400 mt-1">
@@ -298,7 +322,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 {altRole && (
-                  <div className="rounded-lg border border-slate-800 bg-[#080c14] p-3">
+                  <div className="rounded-xl border border-slate-800 bg-[#080c14] p-3">
                     <div className="text-slate-400">Alternative Role</div>
                     <div className="font-semibold text-white mt-0.5">{altRole.title}</div>
                     <div className="font-mono text-sky-400 mt-1">
@@ -315,7 +339,7 @@ export default function DashboardPage() {
         <LimitationsBanner compact />
 
         {/* Recent Evidence Activity */}
-        <section className="rounded-xl border border-slate-800 bg-[#0e1523] p-5 space-y-3">
+        <section className="rounded-2xl border border-slate-800 bg-[#0e1523] p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-lime-400" />
@@ -329,7 +353,7 @@ export default function DashboardPage() {
             {evidenceRecords.slice(0, 4).map((ev) => (
               <div
                 key={ev.id}
-                className="rounded-lg border border-slate-800 bg-[#080c14] p-3 text-xs space-y-1"
+                className="rounded-xl border border-slate-800 bg-[#080c14] p-3 text-xs space-y-1"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-white">

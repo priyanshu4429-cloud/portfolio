@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { AppShell } from '@/components/ui/AppShell';
+import { LoadingState } from '@/components/ui/LoadingState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Toast } from '@/components/ui/Toast';
 import { ROLE_CATALOG } from '@/data/roles';
@@ -27,9 +28,7 @@ export default function RoadmapPage() {
   if (loading || !data) {
     return (
       <AppShell>
-        <div className="py-20 text-center text-sm font-mono text-slate-400">
-          Calculating prerequisite-ordered weekly roadmap...
-        </div>
+        <LoadingState label="Calculating prerequisite-ordered weekly roadmap..." />
       </AppShell>
     );
   }
