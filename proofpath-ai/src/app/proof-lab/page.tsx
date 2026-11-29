@@ -135,10 +135,10 @@ export default function ProofLabPage() {
 
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           {/* Diagnostic Runner */}
-          <section className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0e1523] p-5 space-y-4">
+          <section className="lg:col-span-7 min-w-0 rounded-xl border border-slate-800 bg-[#0e1523] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <FlaskConical className="h-4 w-4 text-sky-400" />
+                <FlaskConical className="h-4 w-4 shrink-0 text-sky-400" />
                 <span>Scenario & Debugging Diagnostic (T2 Cap: 55%)</span>
               </div>
               <select
@@ -148,7 +148,7 @@ export default function ProofLabPage() {
                   setSelectedDiagId(e.target.value);
                   setDiagResult(null);
                 }}
-                className="rounded-lg border border-slate-700 bg-[#080c14] px-3 py-1.5 text-xs text-white"
+                className="w-full max-w-full sm:w-auto rounded-lg border border-slate-700 bg-[#080c14] px-3 py-1.5 text-xs text-white"
               >
                 {DIAGNOSTIC_CATALOG.map((d) => (
                   <option key={d.id} value={d.id}>

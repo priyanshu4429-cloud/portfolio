@@ -67,15 +67,18 @@ export function usePassport(autoDemoFallback = true) {
     let cancelled = false;
     async function init() {
       try {
-        let res = await fetch('/api/passport', { cache: 'no-store' });
-        if (res.status === 401 && autoDemoFallback) {
-          await fetch('/api/auth/session', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mode: 'demo' }),
-          });
-          res = await fetch('/api/passport', { cache: 'no-store' });
+        if (autoDemoFallback) {
+          const sessRes = await fetch('/api/auth/session', { cache: 'no-store' });
+          const sessJson = await sessRes.json();
+          if (!sessJson.data?.authenticated) {
+            await fetch('/api/auth/session', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ mode: 'demo' }),
+            });
+          }
         }
+        const res = await fetch('/api/passport', { cache: 'no-store' });
         const json = await res.json();
         if (cancelled) return;
         if (!res.ok || json.error) {
