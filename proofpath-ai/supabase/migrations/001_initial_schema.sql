@@ -141,7 +141,13 @@ create table public.evidence_records (
   reference_url text,
   source_key text not null,
   signals jsonb not null default '{}',
-  score_contribution numeric(5,2) not null check(score_contribution between 0 and 100),
+  score_contribution numeric(5,2) not null check(
+    score_contribution >= 0 and (
+      (tier = 'T1_SELF_REPORTED' and score_contribution <= 25) or
+      (tier = 'T2_DIAGNOSTIC' and score_contribution <= 55) or
+      (tier = 'T3_ARTIFACT' and score_contribution <= 80)
+    )
+  ),
   summary text not null,
   blind_spot_note text,
   observed_at timestamptz not null,
@@ -155,7 +161,14 @@ create table public.student_skill_states (
   profile_id uuid not null references public.profiles(id) on delete cascade,
   skill_id text not null references public.skill_taxonomy(id) on delete restrict,
   highest_tier text not null check (highest_tier in ('T0_MISSING','T1_SELF_REPORTED','T2_DIAGNOSTIC','T3_ARTIFACT')),
-  confidence numeric(5,2) not null check(confidence between 0 and 80),
+  confidence numeric(5,2) not null check(
+    confidence >= 0 and (
+      (highest_tier = 'T0_MISSING' and confidence = 0) or
+      (highest_tier = 'T1_SELF_REPORTED' and confidence <= 25) or
+      (highest_tier = 'T2_DIAGNOSTIC' and confidence <= 55) or
+      (highest_tier = 'T3_ARTIFACT' and confidence <= 80)
+    )
+  ),
   is_claimed_unverified boolean not null default false,
   explanation text not null,
   calculated_at timestamptz not null default now(),
@@ -368,19 +381,18 @@ create policy catalog_skill_prerequisites_read on public.skill_prerequisites for
 create policy catalog_diagnostic_assessments_read on public.diagnostic_assessments for select to authenticated using (true);
 create policy catalog_diagnostic_questions_read on public.diagnostic_questions for select to authenticated using (true);
 
--- Student-owned policies
+-- Student-owned policies (server-authoritative tables are SELECT-only for browser clients)
 create policy profiles_own on public.profiles for all using (id = auth.uid()) with check (id = auth.uid());
 create policy preferences_own on public.student_preferences for all using (profile_id = auth.uid()) with check (profile_id = auth.uid());
-create policy resumes_own on public.resume_documents for all using (profile_id = auth.uid()) with check (profile_id = auth.uid());
-create policy github_connections_own on public.github_connections for all using (profile_id = auth.uid()) with check (profile_id = auth.uid());
+create policy resumes_own_select on public.resume_documents for select using (profile_id = auth.uid());
+create policy github_connections_own_select on public.github_connections for select using (profile_id = auth.uid());
 create policy github_snapshots_own on public.github_repository_snapshots for select using (
   exists (select 1 from public.github_connections c where c.id = github_repository_snapshots.github_connection_id and c.profile_id = auth.uid())
 );
 create policy evidence_own_select on public.evidence_records for select using (profile_id = auth.uid());
-create policy evidence_own_insert on public.evidence_records for insert with check (profile_id = auth.uid());
 create policy skill_states_own_select on public.student_skill_states for select using (profile_id = auth.uid());
 create policy diagnostic_submissions_own on public.diagnostic_submissions for select using (profile_id = auth.uid());
-create policy roadmaps_own on public.roadmaps for all using (profile_id = auth.uid()) with check (profile_id = auth.uid());
+create policy roadmaps_own_select on public.roadmaps for select using (profile_id = auth.uid());
 create policy roadmap_weeks_own on public.roadmap_weeks for select using (
   exists (select 1 from public.roadmaps r where r.id = roadmap_weeks.roadmap_id and r.profile_id = auth.uid())
 );
@@ -392,5 +404,5 @@ create policy roadmap_tasks_own on public.roadmap_tasks for select using (
   )
 );
 create policy progress_events_own on public.progress_events for select using (profile_id = auth.uid());
-create policy career_simulations_own on public.career_simulations for all using (profile_id = auth.uid()) with check (profile_id = auth.uid());
+create policy career_simulations_own on public.career_simulations for select using (profile_id = auth.uid());
 create policy ai_logs_own_select on public.ai_generation_logs for select using (profile_id = auth.uid());

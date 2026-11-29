@@ -128,7 +128,9 @@ export default function SettingsPage() {
             <div className="rounded-lg border border-slate-800 bg-[#080c14] p-3">
               <div className="text-slate-400">Persistence Store</div>
               <div className="font-mono text-lime-400 mt-0.5">
-                {persistenceMode === 'supabase' ? 'Supabase PostgreSQL (RLS)' : 'Local Server Mode (In-Memory)'}
+                {persistenceMode === 'supabase'
+                  ? 'Supabase PostgreSQL (RLS)'
+                  : 'Local mode — progress resets when the server restarts.'}
               </div>
             </div>
             <div className="rounded-lg border border-slate-800 bg-[#080c14] p-3">

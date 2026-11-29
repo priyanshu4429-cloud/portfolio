@@ -103,6 +103,13 @@ export function handleRouteError(err: unknown): NextResponse<ApiFailure> {
   if (msg.startsWith('GRAPH_INVALID:')) {
     return fail('GRAPH_INVALID', msg.replace('GRAPH_INVALID:', '').trim(), 500);
   }
+  if (msg.startsWith('PERSISTENCE_UNAVAILABLE:')) {
+    return fail(
+      'PERSISTENCE_UNAVAILABLE',
+      msg.replace('PERSISTENCE_UNAVAILABLE:', '').trim(),
+      503
+    );
+  }
 
   return fail('INTERNAL_ERROR', 'An internal error occurred.', 500);
 }

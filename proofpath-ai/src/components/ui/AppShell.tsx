@@ -171,6 +171,11 @@ export function AppShell({
                   {targetRoleTitle}
                 </div>
               )}
+              {persistenceMode !== 'supabase' && (
+                <div className="text-[10px] text-slate-400 pt-1 leading-snug">
+                  Local mode — progress resets when the server restarts.
+                </div>
+              )}
             </div>
           )}
 

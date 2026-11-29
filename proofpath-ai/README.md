@@ -19,14 +19,34 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-### Database Setup (Supabase PostgreSQL + RLS)
+### Supabase Production Persistence Setup
 
-The complete 20-table PostgreSQL schema, indexes, `updated_at` triggers, cycle-detection validator (`validate_skill_dag`), and Row Level Security policies are in:
-- `supabase/migrations/001_initial_schema.sql`
+1. Create a new Supabase project at [supabase.com](https://supabase.com).
+2. Open the **SQL Editor** in your Supabase dashboard and run the full migration script:
+   - `supabase/migrations/001_initial_schema.sql`
+   This creates all 20 tables, foreign-key and tier-cap constraints, indexes, `updated_at` triggers, `validate_skill_dag(p_version)`, and Row Level Security (RLS) policies.
+3. Copy `.env.example` to `.env.local` and set your Supabase credentials:
+   - **Required for Supabase Persistence:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`
+   - **Optional:** `GITHUB_TOKEN`, `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL`
+4. **Security Warning:** Never commit `.env`, `.env.local`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`, `GITHUB_TOKEN`, or `LLM_API_KEY` to Git. Keep `.env.example` with empty placeholders only.
 
-Apply it to your Supabase project via the Supabase CLI (`supabase db push`) or SQL Editor, then set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
+### RLS & Ownership Model
 
-When Supabase credentials are omitted, the app runs in **Local Server Mode** (authoritative server-side store with HMAC-signed HTTP-only session cookies and deterministic demo fixtures).
+- **Catalog Tables (`skill_taxonomy`, `career_roles`, `career_role_skills`, `skill_prerequisites`, `diagnostic_assessments`, `diagnostic_questions`):** Authenticated read-only; migration-only write.
+- **Server-Authoritative Tables (`evidence_records`, `student_skill_states`, `roadmaps`, `roadmap_weeks`, `roadmap_tasks`, `diagnostic_submissions`, `progress_events`, `ai_generation_logs`):** Browser clients have `SELECT`-only RLS policies scoped to `profile_id = auth.uid()` (or parent join). Clients cannot directly insert or modify skill confidence, evidence scores, or roadmap allocations.
+- **Server-Only Mutations:** All writes go through Next.js API routes → Zod validation → session ownership check → deterministic domain engines → server-only `SUPABASE_SERVICE_ROLE_KEY`.
+
+### Local Server Mode Limitations
+
+When Supabase credentials are not configured, the app runs in **Local Server Mode** (in-memory server store isolated by HMAC-signed HTTP-only cookies) and displays:
+> `Local mode — progress resets when the server restarts.`
+
+It never claims cloud persistence when Supabase is unavailable.
+
+### Testing Persistence & Resetting Demo Data
+
+- Run `npm run test` to execute all unit, security, and static SQL migration/failure-handling tests.
+- To reset the seeded demo persona (**Aarav Mehta**), click **Reset Demo Persona** in the sidebar or **Reset Aarav Demo** on `/settings`.
 
 ---
 
