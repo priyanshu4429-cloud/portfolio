@@ -2,7 +2,7 @@
 
 :root {
   --background: #080c14;
-  --foreground: #e6edf7;
+  --foreground: #f1f5f9;
   --surface: #0e1523;
   --surface-elevated: #141e30;
   --border-subtle: #1e293b;
@@ -27,4 +27,31 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInUp 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

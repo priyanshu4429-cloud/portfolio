@@ -19,14 +19,13 @@ import {
 } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/passport', label: 'Skill Passport', icon: ShieldCheck },
-  { href: '/graph', label: 'Dependency Graph', icon: GitBranch },
-  { href: '/roadmap', label: 'Adaptive Roadmap', icon: MapIcon },
-  { href: '/twin', label: 'Career Twin', icon: SlidersHorizontal },
-  { href: '/proof-lab', label: 'Proof Lab', icon: FlaskConical },
-  { href: '/onboarding', label: 'Onboarding', icon: Compass },
-  { href: '/settings', label: 'Settings', icon: Settings },
+  { href: '/dashboard', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard },
+  { href: '/passport', label: 'Skill Passport', shortLabel: 'Passport', icon: ShieldCheck },
+  { href: '/graph', label: 'Skill Graph', shortLabel: 'Graph', icon: GitBranch },
+  { href: '/roadmap', label: 'Roadmap', shortLabel: 'Roadmap', icon: MapIcon },
+  { href: '/twin', label: 'Career Twin', shortLabel: 'Twin', icon: SlidersHorizontal },
+  { href: '/proof-lab', label: 'Proof Lab', shortLabel: 'Proof', icon: FlaskConical },
+  { href: '/settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
 ];
 
 export function AppShell({
@@ -61,38 +60,49 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#080c14] text-[#e6edf7]">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#080c14] text-[#f1f5f9]">
       {/* Mobile Header */}
-      <header className="lg:hidden flex items-center justify-between border-b border-slate-800/80 bg-[#0b101b] px-4 py-3">
-        <Link href="/" className="flex items-center gap-2">
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-slate-800/80 bg-[#0b101b]/95 backdrop-blur px-4 py-3">
+        <Link
+          href="/"
+          className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 rounded"
+        >
           <Activity className="h-5 w-5 text-lime-400" />
           <span className="font-mono text-sm font-bold tracking-wider text-white">
             PROOFPATH<span className="text-lime-400">.AI</span>
           </span>
         </Link>
-        <button
-          type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-md border border-slate-700 p-1.5 text-slate-300 hover:text-white"
-          aria-label="Toggle navigation menu"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <span className="rounded border border-slate-700 bg-[#0e1523] px-2 py-0.5 font-mono text-[10px] text-slate-300">
+            {persistenceMode === 'supabase' ? 'Supabase' : 'Local Mode'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="rounded-md border border-slate-700 p-1.5 text-slate-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </header>
 
-      {/* Sidebar */}
+      {/* Sidebar (Desktop + Mobile Drawer) */}
       <aside
         className={`${
-          mobileOpen ? 'block' : 'hidden'
+          mobileOpen ? 'fixed inset-x-0 top-[53px] bottom-14 block' : 'hidden'
         } lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-slate-800/80 bg-[#0b101b] z-30`}
       >
-        <div className="hidden lg:flex items-center gap-2.5 border-b border-slate-800/80 px-5 py-4">
-          <Activity className="h-5 w-5 text-lime-400" />
+        <div className="hidden lg:flex items-center justify-between border-b border-slate-800/80 px-5 py-4">
           <Link
             href="/"
-            className="font-mono text-sm font-bold tracking-wider text-white"
+            className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 rounded"
           >
-            PROOFPATH<span className="text-lime-400">.AI</span>
+            <Activity className="h-5 w-5 text-lime-400" />
+            <span className="font-mono text-sm font-bold tracking-wider text-white">
+              PROOFPATH<span className="text-lime-400">.AI</span>
+            </span>
           </Link>
         </div>
 
@@ -108,7 +118,7 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 ${
                   active
                     ? 'bg-lime-400/10 text-lime-300 border border-lime-400/30'
                     : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 border border-transparent'
@@ -119,13 +129,39 @@ export function AppShell({
               </Link>
             );
           })}
+
+          <div className="pt-2 mt-2 border-t border-slate-800/60">
+            <Link
+              href="/onboarding"
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 ${
+                pathname === '/onboarding'
+                  ? 'bg-sky-500/10 text-sky-300 border border-sky-400/30'
+                  : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 border border-transparent'
+              }`}
+            >
+              <Compass className="h-4 w-4 shrink-0" />
+              <span>Onboarding Wizard</span>
+            </Link>
+          </div>
         </nav>
 
         <div className="border-t border-slate-800/80 p-4 space-y-3 text-xs">
           {profileName && (
             <div className="rounded-lg border border-slate-800 bg-[#0e1523] p-3 space-y-1">
-              <div className="text-slate-400 uppercase tracking-wider text-[10px] font-mono">
-                Active Profile
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400 uppercase tracking-wider text-[10px] font-mono">
+                  Active Profile
+                </span>
+                <span
+                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
+                    persistenceMode === 'supabase'
+                      ? 'bg-lime-400/15 text-lime-300'
+                      : 'bg-slate-800 text-slate-300'
+                  }`}
+                >
+                  {persistenceMode === 'supabase' ? 'Supabase' : 'Local Mode'}
+                </span>
               </div>
               <div className="font-semibold text-slate-100 truncate">
                 {profileName}
@@ -135,12 +171,6 @@ export function AppShell({
                   {targetRoleTitle}
                 </div>
               )}
-              <div className="text-[10px] text-slate-500 font-mono pt-1">
-                Store:{' '}
-                {persistenceMode === 'supabase'
-                  ? 'Supabase PostgreSQL'
-                  : 'Local Server Mode'}
-              </div>
             </div>
           )}
 
@@ -148,7 +178,7 @@ export function AppShell({
             type="button"
             onClick={handleResetDemo}
             disabled={resetting}
-            className="w-full flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-medium text-slate-300 hover:border-lime-400/50 hover:text-lime-300 transition-colors disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-medium text-slate-300 hover:border-lime-400/50 hover:text-lime-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 disabled:opacity-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>{resetting ? 'Resetting...' : 'Reset Demo Persona'}</span>
@@ -157,11 +187,34 @@ export function AppShell({
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 lg:pl-64 min-w-0">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="flex-1 lg:pl-64 min-w-0 pb-20 lg:pb-8">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 animate-fade-in">
           {children}
         </div>
       </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 border-t border-slate-800 bg-[#0b101b]/95 backdrop-blur"
+      >
+        {NAV_ITEMS.slice(0, 5).map((item) => {
+          const Icon = item.icon;
+          const active = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium ${
+                active ? 'text-lime-400' : 'text-slate-400'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{item.shortLabel}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

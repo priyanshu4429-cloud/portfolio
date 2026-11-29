@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/ui/AppShell';
-import { SIMULATION_DISCLAIMER, SKILL_MAP } from '@/data/skills';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { SKILL_MAP } from '@/data/skills';
 import { usePassport } from '@/lib/hooks/usePassport';
 import { CareerSimulationResult } from '@/lib/types/domain';
 import { AlertTriangle, Info, SlidersHorizontal, Sparkles } from 'lucide-react';
@@ -73,22 +74,26 @@ export default function TwinPage() {
       persistenceMode={persistenceMode}
     >
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-white">
-            Career Twin & What-If Simulator
-          </h1>
-          <p className="text-sm text-slate-400">
-            Compare roles side by side and test hypothetical skill upgrades without mutating persisted evidence.
-          </p>
-        </div>
+        <PageHeader
+          title="Career Twin & What-If Simulator"
+          description="Compare roles side by side and test hypothetical skill upgrades without mutating persisted evidence."
+          targetRoleTitle={data.selectedRoleMatch.title}
+          weeklyHours={weeklyHours}
+          actions={
+            <span className="rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 font-mono text-[11px] text-sky-300">
+              Non-Persisted Overlay
+            </span>
+          }
+        />
 
         <div
           role="note"
-          className="flex items-start gap-3 rounded-lg border border-sky-500/40 bg-sky-500/10 px-4 py-3 text-xs text-sky-200"
+          className="flex items-start gap-3 rounded-xl border border-sky-500/40 bg-sky-500/10 px-4 py-3 text-xs sm:text-sm text-sky-200"
         >
           <Info className="h-4 w-4 shrink-0 text-sky-400 mt-0.5" />
           <div>
-            <strong>Simulation Notice:</strong> {SIMULATION_DISCLAIMER}
+            <strong>Simulation Notice:</strong> Simulation only. This measures technical evidence
+            coverage and study effort, not hiring probability or salary.
           </div>
         </div>
 
@@ -97,11 +102,12 @@ export default function TwinPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
               <SlidersHorizontal className="h-4 w-4 text-lime-400" />
-              <span>What-If Parameters (Non-Mutating Overlay)</span>
+              <span>What-If Parameters (Does Not Modify Your Passport)</span>
             </div>
             <div className="flex items-center gap-3 text-xs font-mono">
               <span className="text-slate-300">
-                Weekly Hours: <strong className="text-lime-400">{weeklyHours}h</strong> ({(weeklyHours * 0.8).toFixed(1)}h effective)
+                Weekly Hours: <strong className="text-lime-400">{weeklyHours}h</strong> (
+                {(weeklyHours * 0.8).toFixed(1)}h effective)
               </span>
               <input
                 type="range"
@@ -110,7 +116,7 @@ export default function TwinPage() {
                 max={30}
                 value={weeklyHours}
                 onChange={(e) => setHoursOverride(Number(e.target.value))}
-                className="w-36 accent-lime-400"
+                className="w-32 sm:w-40 accent-lime-400"
               />
             </div>
           </div>
@@ -158,10 +164,10 @@ export default function TwinPage() {
                 className="rounded-xl border border-slate-800 bg-[#0e1523] p-5 space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <h2 className="font-semibold text-white">{r.title}</h2>
                     {r.readinessDelta > 0 && (
-                      <span className="rounded bg-lime-400/15 border border-lime-400/40 px-2 py-0.5 text-xs font-mono text-lime-300">
+                      <span className="rounded bg-lime-400/15 border border-lime-400/40 px-2 py-0.5 text-xs font-mono text-lime-300 shrink-0">
                         +{r.readinessDelta}% delta
                       </span>
                     )}
@@ -179,6 +185,23 @@ export default function TwinPage() {
                       <div className="text-lg font-bold font-mono text-lime-400">
                         {r.simulatedReadiness}%
                       </div>
+                    </div>
+                  </div>
+
+                  {/* Before/After Bar */}
+                  <div className="space-y-1">
+                    <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden flex">
+                      <div
+                        className="bg-slate-400 h-full"
+                        style={{ width: `${r.baselineReadiness}%` }}
+                      />
+                      <div
+                        className="bg-lime-400 h-full transition-all duration-300"
+                        style={{ width: `${Math.max(0, r.readinessDelta)}%` }}
+                      />
+                    </div>
+                    <div className="text-[10px] font-mono text-slate-500">
+                      Gray: current · Lime: simulated gain
                     </div>
                   </div>
 
@@ -222,7 +245,7 @@ export default function TwinPage() {
                 </div>
 
                 <div className="border-t border-slate-800 pt-2 text-[10px] font-mono text-slate-500">
-                  Readiness coverage simulation · Persisted state unchanged
+                  Simulation only · Persisted state unchanged
                 </div>
               </div>
             ))}
