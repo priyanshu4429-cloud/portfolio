@@ -29,6 +29,25 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bento-card {
+  background: linear-gradient(180deg, rgba(16, 24, 39, 0.92) 0%, rgba(10, 15, 26, 0.96) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.bento-card:hover {
+  border-color: rgba(163, 230, 53, 0.35);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.07) inset, 0 18px 40px -15px rgba(163, 230, 53, 0.12);
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;
