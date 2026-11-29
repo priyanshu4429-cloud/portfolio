@@ -406,3 +406,11 @@ create policy roadmap_tasks_own on public.roadmap_tasks for select using (
 create policy progress_events_own on public.progress_events for select using (profile_id = auth.uid());
 create policy career_simulations_own on public.career_simulations for select using (profile_id = auth.uid());
 create policy ai_logs_own_select on public.ai_generation_logs for select using (profile_id = auth.uid());
+
+-- Explicit role grants (RLS remains enforced for authenticated clients; service_role is server-only)
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+grant select on all tables in schema public to authenticated;
+grant insert, update, delete on public.profiles, public.student_preferences to authenticated;
