@@ -124,6 +124,7 @@ export default function ProofLabPage() {
     <AppShell
       profileName={data.profile.displayName}
       targetRoleTitle={data.selectedRoleMatch.title}
+      weeklyHours={data.profile.weeklyHours}
       persistenceMode={persistenceMode}
     >
       <div className="space-y-6">
@@ -157,6 +158,32 @@ export default function ProofLabPage() {
                   </option>
                 ))}
               </select>
+            </div>
+
+            {/* Rubric Criteria Checklist */}
+            <div className="rounded-lg border border-slate-800 bg-[#080c14] p-3 space-y-1.5">
+              <div className="font-mono text-[10px] uppercase text-slate-400">
+                Explicit Rubric Criteria ({activeDiag.questions.length})
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {activeDiag.questions.map((q) => {
+                  const len = (answers[q.criterionId] ?? '').trim().length;
+                  const ready = len >= q.minLength;
+                  return (
+                    <span
+                      key={q.criterionId}
+                      className={`rounded border px-2 py-0.5 font-mono text-[10px] ${
+                        ready
+                          ? 'border-sky-500/40 bg-sky-500/10 text-sky-300'
+                          : 'border-slate-800 bg-[#0e1523] text-slate-400'
+                      }`}
+                    >
+                      {ready ? '✓ ' : '○ '}
+                      {q.criterionId}
+                    </span>
+                  );
+                })}
+              </div>
             </div>
 
             <form onSubmit={handleDiagnosticSubmit} className="space-y-4">

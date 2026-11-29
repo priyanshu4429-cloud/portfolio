@@ -107,6 +107,7 @@ export default function SettingsPage() {
     <AppShell
       profileName={data.profile.displayName}
       targetRoleTitle={data.selectedRoleMatch.title}
+      weeklyHours={data.profile.weeklyHours}
       persistenceMode={persistenceMode}
     >
       <div className="max-w-3xl space-y-6">

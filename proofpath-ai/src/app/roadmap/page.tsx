@@ -79,6 +79,7 @@ export default function RoadmapPage() {
     <AppShell
       profileName={data.profile.displayName}
       targetRoleTitle={data.selectedRoleMatch.title}
+      weeklyHours={data.profile.weeklyHours}
       persistenceMode={persistenceMode}
     >
       <div className="space-y-6">
@@ -199,10 +200,12 @@ export default function RoadmapPage() {
                           Focus: {week.focusSkills.join(', ')}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-300">
                         <Clock className="h-3.5 w-3.5 text-lime-400" />
                         <span>
-                          {week.allocatedHours}h / {week.availableBudgetHours}h budget ({pct}%)
+                          Stated {roadmap.weeklyHours}h · Eff. {week.availableBudgetHours}h · Alloc.{' '}
+                          <strong className="text-lime-400">{week.allocatedHours}h</strong> · Rem.{' '}
+                          {Number((week.availableBudgetHours - week.allocatedHours).toFixed(1))}h
                         </span>
                       </div>
                     </div>

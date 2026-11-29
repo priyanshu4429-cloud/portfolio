@@ -32,11 +32,13 @@ export function AppShell({
   children,
   profileName,
   targetRoleTitle,
+  weeklyHours,
   persistenceMode,
 }: {
   children: React.ReactNode;
   profileName?: string;
   targetRoleTitle?: string;
+  weeklyHours?: number;
   persistenceMode?: string;
 }) {
   const pathname = usePathname();
@@ -171,6 +173,11 @@ export function AppShell({
                   {targetRoleTitle}
                 </div>
               )}
+              {weeklyHours !== undefined && (
+                <div className="text-slate-300 font-mono text-[10px]">
+                  {weeklyHours}h/wk stated · {(weeklyHours * 0.8).toFixed(1)}h effective
+                </div>
+              )}
               {persistenceMode !== 'supabase' && (
                 <div className="text-[10px] text-slate-400 pt-1 leading-snug">
                   Local mode — progress resets when the server restarts.
@@ -210,8 +217,10 @@ export function AppShell({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium ${
-                active ? 'text-lime-400' : 'text-slate-400'
+              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium border-t-2 transition-colors ${
+                active
+                  ? 'border-lime-400 text-lime-400 bg-lime-400/5'
+                  : 'border-transparent text-slate-400 hover:text-slate-200'
               }`}
             >
               <Icon className="h-4 w-4" />

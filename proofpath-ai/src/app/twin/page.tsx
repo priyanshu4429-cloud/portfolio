@@ -71,6 +71,7 @@ export default function TwinPage() {
     <AppShell
       profileName={data.profile.displayName}
       targetRoleTitle={data.selectedRoleMatch.title}
+      weeklyHours={data.profile.weeklyHours}
       persistenceMode={persistenceMode}
     >
       <div className="space-y-6">
@@ -92,8 +93,9 @@ export default function TwinPage() {
         >
           <Info className="h-4 w-4 shrink-0 text-sky-400 mt-0.5" />
           <div>
-            <strong>Simulation Notice:</strong> Simulation only. This measures technical evidence
-            coverage and study effort, not hiring probability or salary.
+            <strong>Simulation Notice:</strong> Readiness coverage simulation, not hiring
+            prediction. This measures technical evidence coverage and study effort, not hiring
+            probability or salary.
           </div>
         </div>
 

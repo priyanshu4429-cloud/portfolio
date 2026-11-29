@@ -105,6 +105,7 @@ export default function GraphPage() {
     <AppShell
       profileName={data.profile.displayName}
       targetRoleTitle={data.selectedRoleMatch.title}
+      weeklyHours={data.profile.weeklyHours}
       persistenceMode={persistenceMode}
     >
       <div className="space-y-6">
@@ -273,13 +274,17 @@ export default function GraphPage() {
                                 </span>
                                 <Icon className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                               </div>
-                              <div className="mt-1.5 flex items-center justify-between text-[10px] font-mono opacity-90">
+                              <div className="mt-1.5 flex items-center justify-between gap-1 text-[10px] font-mono opacity-90">
                                 <span>{node.confidence}% / {node.targetConfidence}%</span>
-                                {node.isClaimedUnverified && (
-                                  <span className="rounded bg-amber-500/30 px-1 text-amber-200">
-                                    CLAIMED
-                                  </span>
-                                )}
+                                <span className="uppercase">
+                                  {node.isClaimedUnverified
+                                    ? 'CLAIMED'
+                                    : node.status === 'outer_fringe'
+                                    ? 'READY NEXT'
+                                    : node.status === 'blocked'
+                                    ? 'BLOCKED'
+                                    : 'MET'}
+                                </span>
                               </div>
                             </button>
                           );

@@ -46,6 +46,7 @@ export default function DashboardPage() {
     <AppShell
       profileName={profile.displayName}
       targetRoleTitle={selectedRoleMatch.title}
+      weeklyHours={profile.weeklyHours}
       persistenceMode={persistenceMode}
     >
       <div className="space-y-6">
@@ -92,10 +93,11 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3.5">
-                <div className="text-[11px] font-mono text-amber-300">INFLATION GAP</div>
+                <div className="text-[11px] font-mono text-amber-300">UNVERIFIED CLAIM GAP</div>
                 <div className="text-3xl font-bold font-mono tabular-nums text-amber-400 mt-1">
                   +{selectedRoleMatch.claimInflationGap}%
                 </div>
+                <div className="text-[10px] text-slate-400 mt-0.5">Self-reported delta</div>
               </div>
             </div>
 
@@ -184,28 +186,42 @@ export default function DashboardPage() {
               </Link>
             </div>
             <div className="space-y-2.5">
-              {graph.outerFringeTop.slice(0, 3).map((node) => (
+              {graph.outerFringeTop.slice(0, 3).map((node, idx) => (
                 <div
                   key={node.skillId}
-                  className="rounded-lg border border-slate-800 bg-[#080c14] p-3.5 space-y-2"
+                  className="rounded-lg border border-slate-800 bg-[#080c14] p-3.5 space-y-2 hover:border-lime-400/40 transition-colors"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-sm text-white">{node.label}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded bg-sky-500/15 border border-sky-400/30 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">
+                        0{idx + 1}
+                      </span>
+                      <span className="font-semibold text-sm text-white">{node.label}</span>
+                    </div>
                     <TierBadge tier={node.highestTier} confidence={node.confidence} />
                   </div>
                   <p className="text-xs text-slate-400">
-                    All prerequisites satisfied · Target {node.targetConfidence}% · Unlocks{' '}
+                    Prerequisites met · Target {node.targetConfidence}% · Unlocks{' '}
                     {node.downstreamUnlockCount} downstream skill(s) ({node.effortHours.typical}h typical).
                   </p>
-                  <div className="flex flex-wrap gap-3 text-[11px] font-mono pt-0.5">
-                    <Link href="/graph" className="text-sky-400 hover:underline">
-                      Inspect DAG
-                    </Link>
-                    <Link href="/roadmap" className="text-lime-400 hover:underline">
-                      View in Roadmap
-                    </Link>
-                    <Link href="/proof-lab" className="text-amber-300 hover:underline">
+                  <div className="flex flex-wrap gap-2 pt-0.5">
+                    <Link
+                      href="/proof-lab"
+                      className="rounded bg-lime-400/15 border border-lime-400/40 px-2.5 py-1 text-[11px] font-mono text-lime-300 hover:bg-lime-400/25"
+                    >
                       Prove Skill
+                    </Link>
+                    <Link
+                      href="/graph"
+                      className="rounded border border-slate-700 px-2.5 py-1 text-[11px] font-mono text-sky-400 hover:border-sky-400"
+                    >
+                      Inspect Graph
+                    </Link>
+                    <Link
+                      href="/roadmap"
+                      className="rounded border border-slate-800 px-2.5 py-1 text-[11px] font-mono text-slate-300 hover:text-white"
+                    >
+                      Roadmap
                     </Link>
                   </div>
                 </div>

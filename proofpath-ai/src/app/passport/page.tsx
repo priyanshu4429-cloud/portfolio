@@ -179,6 +179,7 @@ export default function PassportPage() {
     <AppShell
       profileName={data.profile.displayName}
       targetRoleTitle={data.selectedRoleMatch.title}
+      weeklyHours={data.profile.weeklyHours}
       persistenceMode={persistenceMode}
     >
       <div className="space-y-6">
@@ -368,6 +369,21 @@ export default function PassportPage() {
                           <div className="font-mono text-[11px] text-slate-500">{s.skillId}</div>
                         </div>
                         <TierBadge tier={s.highestTier} confidence={s.confidence} showCap />
+                      </div>
+
+                      <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                        <div
+                          className={`h-full transition-all duration-300 ${
+                            s.highestTier === 'T3_ARTIFACT'
+                              ? 'bg-lime-400'
+                              : s.highestTier === 'T2_DIAGNOSTIC'
+                              ? 'bg-sky-400'
+                              : s.highestTier === 'T1_SELF_REPORTED'
+                              ? 'bg-amber-400'
+                              : 'bg-slate-600'
+                          }`}
+                          style={{ width: `${s.confidence}%` }}
+                        />
                       </div>
 
                       <div className="grid gap-1.5 text-[11px] rounded border border-slate-800/80 bg-[#0e1523] p-2.5">
