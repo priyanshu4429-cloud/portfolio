@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+:root {
+  --background: #080c14;
+  --foreground: #e6edf7;
+  --surface: #0e1523;
+  --surface-elevated: #141e30;
+  --border-subtle: #1e293b;
+  --accent-lime: #a3e635;
+  --accent-blue: #38bdf8;
+  --accent-amber: #fbbf24;
+  --accent-red: #f87171;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
