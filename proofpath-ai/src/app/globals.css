@@ -33,7 +33,10 @@ html.light .bg-\[\#0e1523\],
 html.light .bg-\[\#0e1523\]\/90,
 html.light .bg-\[\#0e1523\]\/95,
 html.light .bg-\[\#060911\]\/80,
-html.light .bg-\[\#060911\]\/90 {
+html.light .bg-\[\#060911\]\/90,
+html.light .bg-slate-900,
+html.light .bg-slate-900\/80,
+html.light .bg-slate-800 {
   background-color: #ffffff !important;
   color: #0f172a !important;
 }
@@ -44,39 +47,74 @@ html.light .bento-card {
   box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.08) !important;
 }
 
-html.light .text-white {
+html.light .text-white,
+html.light .text-slate-100,
+html.light .text-slate-200 {
   color: #0f172a !important;
 }
 
-html.light .text-slate-100,
-html.light .text-slate-200 {
-  color: #1e293b !important;
-}
-
 html.light .text-slate-300,
-html.light .text-slate-400 {
-  color: #475569 !important;
+html.light .text-slate-400,
+html.light .text-slate-500 {
+  color: #334155 !important;
 }
 
 html.light .border-slate-800,
 html.light .border-slate-800\/80,
+html.light .border-slate-700,
 html.light .border-white\/10 {
   border-color: #cbd5e1 !important;
 }
 
 html.light .text-lime-400,
-html.light .text-lime-300 {
-  color: #3f6212 !important;
+html.light .text-lime-300,
+html.light .text-lime-200 {
+  color: #365314 !important;
 }
 
 html.light .text-sky-400,
-html.light .text-sky-300 {
-  color: #0369a1 !important;
+html.light .text-sky-300,
+html.light .text-sky-200,
+html.light .text-sky-100 {
+  color: #075985 !important;
 }
 
 html.light .text-amber-400,
-html.light .text-amber-300 {
-  color: #b45309 !important;
+html.light .text-amber-300,
+html.light .text-amber-200 {
+  color: #92400e !important;
+}
+
+html.light .text-red-400,
+html.light .text-red-300,
+html.light .text-red-200 {
+  color: #991b1b !important;
+}
+
+html.light .bg-lime-400\/10,
+html.light .bg-lime-400\/15,
+html.light .bg-lime-400\/20 {
+  background-color: #ecfccb !important;
+}
+
+html.light .bg-sky-500\/10,
+html.light .bg-sky-500\/20 {
+  background-color: #e0f2fe !important;
+}
+
+html.light .bg-red-500\/10,
+html.light .bg-red-500\/20 {
+  background-color: #fee2e2 !important;
+}
+
+html.light .bg-amber-500\/10,
+html.light .bg-amber-500\/30 {
+  background-color: #fef3c7 !important;
+}
+
+/* Keep solid lime-400 CTA buttons crisp dark text */
+html.light .bg-lime-400 {
+  color: #0f172a !important;
 }
 
 @theme inline {
