@@ -10,9 +10,17 @@ import {
   ProfileAggregate,
   replaceResumeEvidence,
   saveIdempotency,
+  setCachedAggregate,
   updateTaskStatusInRoadmap,
   upsertEvidenceRecords,
 } from '@/lib/repositories/store';
+import {
+  hydrateAggregateFromSupabase,
+  syncEvidenceAndStatesToSupabase,
+  syncProfileToSupabase,
+  syncRoadmapToSupabase,
+} from '@/lib/repositories/supabaseStore';
+import { isSupabaseConfigured } from '@/lib/repositories/supabaseClient';
 import {
   explainCareerMatch,
   generateProjectBlueprint,
@@ -43,6 +51,21 @@ import {
   RoadmapPlan,
   TaskStatus,
 } from '@/lib/types/domain';
+
+export async function ensureHydratedAggregate(profileId: string): Promise<ProfileAggregate> {
+  try {
+    return getOwnedAggregate(profileId);
+  } catch (err) {
+    if (isSupabaseConfigured()) {
+      const hydrated = await hydrateAggregateFromSupabase(profileId);
+      if (hydrated) {
+        setCachedAggregate(profileId, hydrated);
+        return hydrated;
+      }
+    }
+    throw err;
+  }
+}
 
 export function getPassportBundle(profileId: string) {
   const agg = getOwnedAggregate(profileId);
@@ -88,6 +111,8 @@ export async function updateProfileAndPreferences(
     skillStates: agg.skillStates,
     weeklyHours: agg.profile.weeklyHours,
   });
+  await syncProfileToSupabase(agg);
+  await syncRoadmapToSupabase(agg);
   return agg.profile;
 }
 
@@ -133,6 +158,8 @@ export async function ingestResumeText(
     skillStates: agg.skillStates,
     evidenceRecords: agg.evidenceRecords,
   };
+  await syncEvidenceAndStatesToSupabase(agg);
+  await syncRoadmapToSupabase(agg);
   saveIdempotency(agg, idempotencyKey, result);
   return result;
 }
@@ -184,6 +211,8 @@ export async function analyzeGitHubProfile(
     source: ghResult.source,
     warning: ghResult.warning,
   };
+  await syncEvidenceAndStatesToSupabase(agg);
+  await syncRoadmapToSupabase(agg);
   saveIdempotency(agg, idempotencyKey, bundle);
   return bundle;
 }
@@ -240,6 +269,7 @@ export function recalculateRoadmap(
     completedTaskIds: input.completedTaskIds,
   });
   agg.roadmap = roadmap;
+  void syncRoadmapToSupabase(agg);
   return roadmap;
 }
 

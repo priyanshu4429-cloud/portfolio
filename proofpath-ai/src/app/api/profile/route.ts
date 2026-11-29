@@ -12,7 +12,10 @@ import {
   deleteOwnedAggregate,
   getOwnedAggregate,
 } from '@/lib/repositories/store';
-import { updateProfileAndPreferences } from '@/lib/services/platformService';
+import {
+  ensureHydratedAggregate,
+  updateProfileAndPreferences,
+} from '@/lib/services/platformService';
 
 const UpdateProfileSchema = z.object({
   displayName: z.string().min(1).max(100),
@@ -34,7 +37,10 @@ export async function GET(req: NextRequest) {
       return fail('RATE_LIMITED', 'Too many profile requests.', 429);
     }
     const requestedId = req.nextUrl.searchParams.get('profileId') ?? undefined;
-    const agg = getOwnedAggregate(profileId, requestedId);
+    if (requestedId && requestedId !== profileId) {
+      getOwnedAggregate(profileId, requestedId);
+    }
+    const agg = await ensureHydratedAggregate(profileId);
     return ok(agg.profile);
   } catch (err) {
     return handleRouteError(err);

@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { requireAuthenticatedProfileId } from '@/lib/auth/session';
 import { checkRateLimit, fail, handleRouteError, ok } from '@/lib/http/envelope';
 import { getOwnedAggregate } from '@/lib/repositories/store';
-import { getPassportBundle } from '@/lib/services/platformService';
+import { ensureHydratedAggregate, getPassportBundle } from '@/lib/services/platformService';
 
 export async function GET(req: NextRequest) {
   try {
@@ -12,7 +12,10 @@ export async function GET(req: NextRequest) {
     }
 
     const requestedProfileId = req.nextUrl.searchParams.get('profileId') ?? undefined;
-    getOwnedAggregate(profileId, requestedProfileId);
+    if (requestedProfileId && requestedProfileId !== profileId) {
+      getOwnedAggregate(profileId, requestedProfileId);
+    }
+    await ensureHydratedAggregate(profileId);
 
     const bundle = getPassportBundle(profileId);
     return ok(bundle);

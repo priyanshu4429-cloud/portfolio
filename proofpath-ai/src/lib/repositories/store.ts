@@ -145,6 +145,11 @@ export function getOwnedAggregate(
   return agg;
 }
 
+export function setCachedAggregate(profileId: string, agg: ProfileAggregate): void {
+  const store = getStore();
+  store.profiles.set(profileId, agg);
+}
+
 export function createOrUpdateProfileAggregate(
   profileId: string,
   input: Partial<StudentProfile> & { displayName: string }
