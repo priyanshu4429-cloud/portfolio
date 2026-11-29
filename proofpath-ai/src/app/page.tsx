@@ -18,6 +18,8 @@ import {
   Terminal,
 } from 'lucide-react';
 import { CoverageGauge } from '@/components/ui/CoverageGauge';
+import { MagneticButton } from '@/components/ui/MagneticButton';
+import { SplitTextReveal } from '@/components/ui/SplitTextReveal';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { TierBadge } from '@/components/ui/TierBadge';
 
@@ -118,13 +120,11 @@ export default function LandingPage() {
             <span>Deterministic Career Intelligence · Engine v2.0</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-white leading-[1.08]">
-            Build{' '}
-            <span className="bg-gradient-to-r from-lime-300 via-lime-400 to-sky-400 bg-clip-text text-transparent">
-              proof
-            </span>
-            , not promises.
-          </h1>
+          <SplitTextReveal
+            words={['Build', 'proof,', 'not', 'promises.']}
+            highlightIndex={1}
+            className="text-4xl sm:text-6xl font-bold tracking-tight text-white leading-[1.08]"
+          />
 
           <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto">
             See what your evidence supports. PROOFPATH AI reconciles self-reported resume claims
@@ -133,15 +133,15 @@ export default function LandingPage() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <button
+            <MagneticButton
               type="button"
               onClick={launchDemo}
               disabled={launching}
-              className="inline-flex items-center gap-2 rounded-xl bg-lime-400 px-6 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-lime-400/20 hover:bg-lime-300 transition-all disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-lime-400 px-6 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-lime-400/20 hover:bg-lime-300 transition-colors disabled:opacity-60"
             >
               <span>{launching ? 'Initializing Demo...' : 'Launch Demo'}</span>
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </MagneticButton>
             <a
               href="#evidence-loop"
               className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-white hover:bg-white/10 transition-colors"
