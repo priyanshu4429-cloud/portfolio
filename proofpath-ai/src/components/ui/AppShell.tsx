@@ -18,6 +18,7 @@ import {
   Menu,
   X,
 } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
 
 const CORE_NAV = [
   { href: '/dashboard', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard },
@@ -85,11 +86,10 @@ export function AppShell({
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 ${
-                active
-                  ? 'bg-lime-400/10 text-lime-300 border border-lime-400/30 shadow-sm'
-                  : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 border border-transparent'
-              }`}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 ${active
+                ? 'bg-lime-400/10 text-lime-300 border border-lime-400/30 shadow-sm'
+                : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 border border-transparent'
+                }`}
             >
               <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-lime-400' : ''}`} />
               <span>{item.label}</span>
@@ -114,6 +114,7 @@ export function AppShell({
           </span>
         </Link>
         <div className="flex items-center gap-2">
+          <ThemeToggle compact />
           <span className="rounded-md border border-slate-700 bg-[#0e1523] px-2 py-0.5 font-mono text-[10px] text-slate-300">
             {persistenceMode === 'supabase' ? 'Supabase' : 'Local Mode'}
           </span>
@@ -131,9 +132,8 @@ export function AppShell({
 
       {/* Sidebar (Desktop + Mobile Drawer) */}
       <aside
-        className={`${
-          mobileOpen ? 'fixed inset-x-0 top-[53px] bottom-14 block' : 'hidden'
-        } lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-slate-800/80 bg-[#0b101b] z-30`}
+        className={`${mobileOpen ? 'fixed inset-x-0 top-[53px] bottom-14 block' : 'hidden'
+          } lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-slate-800/80 bg-[#0b101b] z-30`}
       >
         <div className="hidden lg:flex items-center justify-between border-b border-slate-800/80 px-5 py-4">
           <Link
@@ -175,11 +175,10 @@ export function AppShell({
                   Profile
                 </span>
                 <span
-                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
-                    persistenceMode === 'supabase'
-                      ? 'bg-lime-400/15 text-lime-300'
-                      : 'bg-slate-800 text-slate-300'
-                  }`}
+                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${persistenceMode === 'supabase'
+                    ? 'bg-lime-400/15 text-lime-300'
+                    : 'bg-slate-800 text-slate-300'
+                    }`}
                 >
                   {persistenceMode === 'supabase' ? 'Supabase' : 'Local Mode'}
                 </span>
@@ -202,6 +201,10 @@ export function AppShell({
               )}
             </div>
           )}
+
+          <div className="flex gap-2">
+            <ThemeToggle />
+          </div>
 
           <button
             type="button"
@@ -234,11 +237,10 @@ export function AppShell({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium border-t-2 transition-colors ${
-                active
-                  ? 'border-lime-400 text-lime-400 bg-lime-400/5'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
-              }`}
+              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium border-t-2 transition-colors ${active
+                ? 'border-lime-400 text-lime-400 bg-lime-400/5'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+                }`}
             >
               <Icon className="h-4 w-4" />
               <span>{item.shortLabel}</span>

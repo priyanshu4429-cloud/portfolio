@@ -18,6 +18,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { CoverageGauge } from '@/components/ui/CoverageGauge';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { TierBadge } from '@/components/ui/TierBadge';
 
 const LOOP_STEPS = [
@@ -86,6 +87,7 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <ThemeToggle compact />
             <Link
               href="/onboarding"
               className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10 transition-colors"
